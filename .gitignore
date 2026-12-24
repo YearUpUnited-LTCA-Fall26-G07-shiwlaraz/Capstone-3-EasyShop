@@ -1,0 +1,25 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+.run/
+
+# Maven build output
+target/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Log files
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Unused frontend templates
+/capstone-web-applications/capstone-client-clothingstore/
+/capstone-web-applications/capstone-client-grocerystore/
+/capstone-web-applications/capstone-client-recordshop/
+/capstone-web-applications/capstone-client-videogamestore/
