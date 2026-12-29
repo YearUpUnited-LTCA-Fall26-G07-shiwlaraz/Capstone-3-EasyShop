@@ -16,6 +16,7 @@ import java.security.Principal;
 // only logged in users should have access to these actions
 @RestController
 @RequestMapping("/cart")
+@CrossOrigin
 @PreAuthorize("isAuthenticated")
 public class ShoppingCartController
 {

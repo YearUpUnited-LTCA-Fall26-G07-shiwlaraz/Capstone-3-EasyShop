@@ -1,5 +1,6 @@
 package org.yearup.service;
 
+import jakarta.transaction.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -79,6 +80,7 @@ public class ShoppingCartService
         }throw new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Product not found in shopping cart");
     }
+    @Transactional
     public ShoppingCart clearCart(int userId) {
         List<CartItem> cartRows = shoppingCartRepository.findByUserId(userId);
         shoppingCartRepository.deleteAll(cartRows);
