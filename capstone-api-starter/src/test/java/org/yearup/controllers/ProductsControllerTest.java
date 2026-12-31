@@ -6,9 +6,12 @@ import org.yearup.models.Product;
 import org.yearup.service.ProductService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 import java.math.BigDecimal;
 import java.util.List;
 import static org.mockito.Mockito.*;
@@ -19,12 +22,18 @@ class ProductControllerTest {
     private MockMvc mockMvc;
     private ProductService productService;
     private Product product;
-
     @BeforeEach
     void setUp() {
         productService = mock(ProductService.class);
         ProductsController controller = new ProductsController(productService);
-        mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
+        JsonMapper mapper = JsonMapper.builder()
+                .disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+                .build();
+
+        mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setMessageConverters(new JacksonJsonHttpMessageConverter(mapper))
+                .build();
+
         product = new Product();
         product.setProductId(1);
         product.setName("Gaming Keyboard");
@@ -42,7 +51,6 @@ class ProductControllerTest {
                         .value("Gaming Keyboard"));
         verify(productService).search(null, null, null, null);
     }
-
     @Test
     void searchProducts_withFilters() throws Exception {
         BigDecimal min = new BigDecimal("10");
@@ -69,12 +77,11 @@ class ProductControllerTest {
                         .value("Gaming Keyboard"));
         verify(productService).getById(1);
     }
-
     @Test
     void getProductById_notFound() throws Exception {
         when(productService.getById(9999)).thenThrow(new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Product not found"));
+                HttpStatus.NOT_FOUND,
+                "Product not found"));
         mockMvc.perform(get("/products/9999")).andExpect(status().isNotFound());
         verify(productService).getById(9999);
     }
@@ -95,8 +102,10 @@ class ProductControllerTest {
                 .andExpect(jsonPath("$.productId").value(1));
         verify(productService).create(any(Product.class));
     }
+
     @Test
     void updateProduct_success() throws Exception {
+        when(productService.getById(1)).thenReturn(product);
         product.setName("Updated Keyboard");
         product.setPrice(new BigDecimal("99.99"));
         product.setStock(100);
@@ -123,6 +132,7 @@ class ProductControllerTest {
     }
     @Test
     void deleteProduct_success() throws Exception {
+        when(productService.getById(1)).thenReturn(product);
         mockMvc.perform(delete("/products/1")).andExpect(status().isNoContent());
 
         verify(productService).delete(1);
