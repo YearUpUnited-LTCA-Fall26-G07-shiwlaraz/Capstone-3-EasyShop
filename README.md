@@ -4,6 +4,8 @@
 
 EasyShop is a full-stack online store built with Java, Spring Boot and MySQL. I extended the starter API by fixing product bugs and implementing category management, shopping carts, user profiles and checkout.
 
+Front End GitHub - [Capstone-3-EasyShop/capstone-web-applications/capstone-client-easyshop at main · YearUpUnited-LTCA-Fall26-G07-shiwlaraz/Capstone-3-EasyShop](https://github.com/YearUpUnited-LTCA-Fall26-G07-shiwlaraz/Capstone-3-EasyShop/tree/main/capstone-web-applications/capstone-client-easyshop)
+
 ## Tech Stack
 
 | Backend | Frontend | Database & Testing |
