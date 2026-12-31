@@ -4,13 +4,15 @@ class TemplateBuilder
 {
     build(templateName, value, target, callback)
     {
-        axios.get(`templates/${templateName}.html`)
+        axios.get(`templates/${templateName}.html?v=4`)
             .then(response => {
                 try
                 {
                     const template = response.data;
                     const html = Mustache.render(template, value);
-                    document.getElementById(target).innerHTML = html;
+                    const container = document.getElementById(target);
+                    if (!container) return;
+                    container.innerHTML = html;
 
                     if(callback) callback();
                 }
@@ -28,7 +30,7 @@ class TemplateBuilder
 
     append(templateName, value, target)
     {
-        axios.get(`templates/${templateName}.html`)
+        axios.get(`templates/${templateName}.html?v=4`)
              .then(response => {
                  try
                  {
@@ -42,7 +44,7 @@ class TemplateBuilder
                      if(target == "errors")
                      {
                          setTimeout(() => {
-                             parent.removeChild(element);
+                             element.remove();
                          }, 3000);
                      }
                  }

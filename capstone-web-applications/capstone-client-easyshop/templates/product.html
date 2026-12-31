@@ -1,20 +1,9 @@
-{{#products}}
-<div class="product">
-    <div>
-        <h4>{{name}}</h4>
-        <div class="photo">
-            <img src="./images/products/{{imageUrl}}" alt=""
-                 onclick="showImageDetailForm(`{{name}}`,'/images/products/{{imageUrl}}')"
-            >
-          <h4 class="price">${{price}}</h4>
-        </div>
-        <div>
-            <p>{{description}}</p>
-        </div>
-
+<article class="product">
+    <h4></h4>
+    <div class="photo">
+        <img alt="">
+        <h4 class="price"></h4>
     </div>
-    <div class="add-button">
-        <button class="btn btn-success" onclick="cartService.addToCart({{productId}})">Add to Cart</button>
-    </div>
-</div>
-{{/products}}
+    <button type="button" class="buy-product">Add to Cart</button>
+    <p></p>
+</article>

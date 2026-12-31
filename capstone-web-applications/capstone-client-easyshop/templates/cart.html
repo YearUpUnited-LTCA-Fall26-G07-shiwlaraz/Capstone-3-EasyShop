@@ -1,16 +1,64 @@
-
-<div class="filter-box">
-  &nbsp;
-
-</div>
-<div id="content" class="content-form">
-  <div class="cart-header">
-    <h1>Cart</h1>
-    <button class="btn btn-danger" onclick="clearCart()">Clear</button>
+<section class="basket" aria-labelledby="basket-title">
+  {{#confirmed}}
+  <div class="basket-message" role="status">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="m14 24 7 7 14-15"/></svg>
+    <h1 id="basket-title" tabindex="-1">Order confirmed</h1>
+    <p>Thank you! Your order number is <strong>#{{orderId}}</strong>.</p>
+    <p id="confirmed-address"></p>
+    <button type="button" class="basket-primary" onclick="loadHome()">Continue shopping</button>
   </div>
-<div id="cart-item-list">
-</div>
+  {{/confirmed}}
 
-</div>
+  {{#emptyCart}}
+  <div class="basket-message">
+    <h1 id="basket-title" tabindex="-1">Your cart is empty</h1>
+    <button type="button" class="basket-primary" onclick="loadHome()">Browse products</button>
+  </div>
+  {{/emptyCart}}
+  {{#hasItems}}
+  <div class="basket-head">
+    <h1 id="basket-title" tabindex="-1">Shopping cart</h1>
+    <button type="button" class="basket-link" id="clear-cart">Clear cart</button>
+  </div>
+  <div class="basket-layout">
+    <div>
+      <ul class="basket-list">
+        {{#items}}
+        <li>
+          <button type="button" class="basket-photo" aria-label="Enlarge product photo">
+            <img src="./images/products/{{image}}" alt="">
+          </button>
+          <div>
+            <h2 class="basket-name"></h2>
+            <p>{{unitPrice}} each</p>
+            <span>Qty {{quantity}}</span>
+          </div>
+          <strong>{{lineAmount}}</strong>
+        </li>
+        {{/items}}
+      </ul>
+      <button type="button" class="basket-link" onclick="loadHome()">← Continue shopping</button>
+    </div>
+    <aside class="basket-summary" aria-label="Order summary">
+      <h2>Order summary</h2>
+      <div class="basket-row"><span>Subtotal ({{quantityLabel}})</span><span>{{amount}}</span></div>
+      <div class="basket-row"><span>Shipping</span><strong class="free">Free</strong></div>
+      <div class="basket-row basket-total"><strong>Total</strong><strong>{{amount}}</strong></div>
+      <button type="button" id="checkout" class="basket-primary">Checkout</button>
+    </aside>
+  </div>
 
-
+  <dialog id="review-order" aria-labelledby="review-title">
+    <h2 id="review-title">Review your order</h2>
+    <div class="basket-row"><span>{{quantityLabel}}</span><span>Free shipping</span></div>
+    <div class="basket-shipping">
+      <div class="basket-row"><strong>Ship to</strong><button type="button" class="basket-link" id="edit-shipping">Edit profile</button></div>
+      <div id="shipping-address"></div>
+    </div>
+    <div class="basket-row basket-total"><strong>Order total</strong><strong>{{amount}}</strong></div>
+    <button type="button" class="basket-primary" id="place-order">Place order</button>
+    <button type="button" class="basket-link" id="cancel-order" autofocus>Back to cart</button>
+  </dialog>
+  {{/hasItems}}
+  <div id="cart-notice" class="basket-notice" role="alert" hidden></div>
+</section>

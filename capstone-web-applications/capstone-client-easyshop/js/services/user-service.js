@@ -26,7 +26,7 @@ class UserService {
             token: user.token,
             userId: user.user.id,
             username: user.user.username,
-            role: user.user.authorities[0].name
+            role: user.user.authorities?.[0]?.name
         }
         localStorage.setItem('user', JSON.stringify(this.currentUser));
     }
@@ -36,7 +36,13 @@ class UserService {
         const user = localStorage.getItem('user');
         if(user)
         {
-            this.currentUser = JSON.parse(user);
+            try {
+                this.currentUser = JSON.parse(user) || {};
+            } catch {
+                localStorage.removeItem("user");
+                return;
+            }
+            if (!this.isLoggedIn()) return;
             axios.defaults.headers.common = {'Authorization': `Bearer ${this.currentUser.token}`}
         }
     }
@@ -62,7 +68,7 @@ class UserService {
 
     isLoggedIn()
     {
-        return this.currentUser.token !== undefined;
+        return Boolean(this.currentUser.token);
     }
 
     getCurrentUser()
@@ -74,11 +80,12 @@ class UserService {
     {
         const user = {
                 username: this.getUserName(),
+                itemCount: cartService?.cart.items.length || 0,
                 loggedin: this.isLoggedIn(),
                 loggedout: !this.isLoggedIn()
             };
 
-        templateBuilder.build('header', user, 'header-user');
+        templateBuilder.build('header', user, 'header-user', () => cartService?.updateCartDisplay());
     }
 
     register (username, password, confirm)
@@ -91,21 +98,10 @@ class UserService {
             role: 'USER'
         };
 
-        axios.post(url, register)
-             .then(response => {
-                 console.log(response.data)
-             })
-            .catch(error => {
-
-                const data = {
-                    error: "User registration failed."
-                };
-
-                templateBuilder.append("error", data, "errors")
-            });
+        return axios.post(url, register);
     }
 
-    login (username, password)
+    login (username, password, nextPage)
     {
         const url = `${config.baseUrl}/login`;
         const login = {
@@ -119,8 +115,9 @@ class UserService {
                 this.setHeaderLogin();
 
                 axios.defaults.headers.common = {'Authorization': `Bearer ${this.currentUser.token}`}
-                productService.enableButtons();
-                cartService.loadCart();
+                
+                if (nextPage) nextPage();
+                if (nextPage !== showCart) cartService.loadCart();
             })
             .catch(error => {
                 const data = {
@@ -134,12 +131,15 @@ class UserService {
     logout()
     {
         localStorage.removeItem('user');
-        axios.defaults.headers.common = {'Authorization': `bearer ${this.currentUser.token}`}
+        delete axios.defaults.headers.common.Authorization;
         this.currentUser = {};
+        cartService?.setCart({ items: {}, total: 0 });
+        document.getElementById("main").replaceChildren();
+        loadHome();
 
         this.setHeaderLogin();
 
-        productService.enableButtons();
+        
     }
 
 }

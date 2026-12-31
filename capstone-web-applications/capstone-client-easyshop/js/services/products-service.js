@@ -2,7 +2,7 @@ let productService;
 
 class ProductService {
 
-    photos = [];
+    searchId = 0;
 
 
     filter = {
@@ -34,19 +34,6 @@ class ProductService {
 
             return qs.length > 0 ? `?${qs}` : "";
         }
-    }
-
-    constructor() {
-
-        //load list of photos into memory
-        axios.get("./images/products/photos.json")
-            .then(response => {
-                this.photos = response.data;
-            });
-    }
-
-    hasPhoto(photo){
-        return this.photos.filter(p => p == photo).length > 0;
     }
 
     addCategoryFilter(cat)
@@ -87,60 +74,59 @@ class ProductService {
         this.filter.subCategory = undefined;
     }
 
-    search()
-    {
-        const url = `${config.baseUrl}/products${this.filter.queryString()}`;
-
-        axios.get(url)
-             .then(response => {
-                 let data = {};
-                 data.products = response.data;
-
-                 data.products.forEach(product => {
-                     if(!this.hasPhoto(product.imageUrl))
-                     {
-                         product.imageUrl = "no-image.jpg";
-                     }
-                 })
-
-                 templateBuilder.build('product', data, 'content', this.enableButtons);
-
-             })
-            .catch(error => {
-
-                const data = {
-                    error: "Searching products failed."
+    async search() {
+        const content = document.querySelector("main > .content");
+        if (!content) return;
+        const id = ++this.searchId;
+        content.innerHTML = '<p class="catalog-status">Loading products…</p>';
+        try {
+            const [response, card] = await Promise.all([
+                axios.get(`${config.baseUrl}/products${this.filter.queryString()}`, { timeout: 10000 }),
+                axios.get("templates/product.html?v=2")
+            ]);
+            if (id !== this.searchId || !content.isConnected) return;
+            if (!Array.isArray(response.data)) throw new Error("Invalid product list");
+            if (!response.data.length) {
+                content.innerHTML = '<p class="catalog-status">No products match these filters.</p>';
+                return;
+            }
+            const template = document.createElement("template");
+            template.innerHTML = card.data.trim();
+            const cards = response.data.map(product => {
+                const node = template.content.firstElementChild.cloneNode(true);
+                node.querySelector("h4").textContent = product.name;
+                node.querySelector(".price").textContent = cartService.currency.format(product.price);
+                node.querySelector("p").textContent = product.description || "";
+                const image = node.querySelector("img");
+                image.alt = product.name;
+                image.onerror = () => { image.onerror = null; image.src = "./images/products/no-image.jpg"; };
+                image.src = "./images/products/" + encodeURIComponent(product.imageUrl || "no-image.jpg");
+                image.onclick = () => showImageDetailForm(product.name, image.src);
+                const button = node.querySelector(".buy-product");
+                button.onclick = async () => {
+                    if (!userService.isLoggedIn()) return showLoginForm();
+                    button.disabled = true;
+                    button.textContent = "Adding…";
+                    try {
+                        const added = await cartService.addToCart(product.productId);
+                        if (added) {
+                            templateBuilder.append("message", {message: "Added to cart. Select View Cart to check out."}, "errors");
+                        }
+                    } finally {
+                        button.disabled = false;
+                        button.textContent = "Add to Cart";
+                    }
                 };
-
-                templateBuilder.append("error", data, "errors")
+                return node;
             });
-    }
-
-    enableButtons()
-    {
-        const buttons = [...document.querySelectorAll(".add-button")];
-
-        if(userService.isLoggedIn())
-        {
-            buttons.forEach(button => {
-                button.classList.remove("invisible")
-            });
-        }
-        else
-        {
-            buttons.forEach(button => {
-                button.classList.add("invisible")
-            });
+            content.replaceChildren(...cards);
+        } catch (error) {
+            if (id !== this.searchId || !content.isConnected) return;
+            content.innerHTML = '<p class="catalog-status">Cannot load products. Check that Spring Boot is running on port 8080, then click Home to retry.</p>';
         }
     }
-
 }
 
-
-
-
-
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener("DOMContentLoaded", () => {
     productService = new ProductService();
-
 });

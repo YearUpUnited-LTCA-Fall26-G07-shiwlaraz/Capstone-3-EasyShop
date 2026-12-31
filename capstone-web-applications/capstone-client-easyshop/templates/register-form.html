@@ -1,0 +1,29 @@
+<div id="register-form" class="modal" role="dialog" aria-modal="true" aria-labelledby="account-title" onkeydown="if(event.key==='Escape') hideModalForm()">
+  <div class="modal-dialog">
+    <form class="modal-content" onsubmit="event.preventDefault(); submitSignup(this)">
+      <div class="modal-header">
+        <h5 class="modal-title" id="account-title">Sign Up</h5>
+        <button type="button" class="btn-close" onclick="hideModalForm()" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div role="alert" class="text-danger"></div>
+        <div class="form-floating mb-3">
+          <input required type="text" class="form-control" id="signup-name" name="accountName" autocomplete="username" placeholder="Username">
+          <label for="signup-name">Username</label>
+        </div>
+        <div class="form-floating mb-3">
+          <input required type="password" class="form-control" id="signup-password" name="newPassword" autocomplete="new-password" placeholder="Password">
+          <label for="signup-password">Password</label>
+        </div>
+        <div class="form-floating mb-3">
+          <input required type="password" class="form-control" id="signup-confirm" name="confirmPassword" autocomplete="new-password" placeholder="Confirm password">
+          <label for="signup-confirm">Confirm password</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-link me-auto" onclick="showLoginForm()">Back to login</button>
+        <button type="submit" class="btn btn-success">Create account</button>
+      </div>
+    </form>
+  </div>
+</div>

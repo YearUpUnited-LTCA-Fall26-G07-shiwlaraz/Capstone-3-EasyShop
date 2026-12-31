@@ -1,27 +1,25 @@
 
-{{#loggedin}}
 <div id="links">
     <img src="/images/logo.svg" alt="easyshop logo">
     <a href="#" onclick="loadHome()">Home</a>
-    <a href="#" onclick="editProfile()">Profile</a>
-    <a href="#" onclick="showCart()">View Cart</a>
+    <a href="#" onclick="openAccountPage(editProfile);return false;">Profile</a>
+    <a href="#" onclick="openAccountPage(showCart);return false;">View Cart</a>
 </div>
 
+{{#loggedin}}
 <div>
     Welcome&nbsp;<span style="font-weight: bold">{{username}}</span>&nbsp;|&nbsp;<a href="#" onclick="userService.logout();return false;">logout</a>
     <div class="cart" onclick="showCart()">
-        <i class="fa-solid fa-cart-shopping"></i>
-        <div id="cart-items">0</div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 3h3l3.5 14h12M5 6h17l-3 8H7"/>
+            <circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>
+        </svg>
+        <div id="cart-items" aria-live="polite">{{itemCount}}</div>
     </div>
 </div>
 {{/loggedin}}
 {{#loggedout}}
-<div id="links">
-    <img src="/images/logo.svg" alt="easyshop logo">
-    <a href="#" onclick="loadHome()">Home</a>
-</div>
-
-<div>
-    <a href="#"  onclick="showLoginForm();return false;">login</a>
+<div><a href="#" onclick="showLoginForm();return false;">Login</a>
+    <button type="button" class="btn btn-success ms-3" onclick="showSignup()">Sign Up</button>
 </div>
 {{/loggedout}}

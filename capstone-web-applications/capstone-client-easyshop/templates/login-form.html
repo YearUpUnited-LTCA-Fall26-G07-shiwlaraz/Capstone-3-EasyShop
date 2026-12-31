@@ -1,27 +1,25 @@
-<div id="login-form" class="modal">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
+<div id="login-form" class="modal" role="dialog" aria-modal="true" aria-labelledby="account-title" onkeydown="if(event.key==='Escape') hideModalForm()">
+  <div class="modal-dialog">
+    <form class="modal-content" onsubmit="event.preventDefault(); login()">
       <div class="modal-header">
-        <h5 class="modal-title" >Login</h5>
-        <button type="button" class="btn-close" onclick="hideModalForm()" data-bs-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true"></span>
-        </button>
+        <h5 class="modal-title" id="account-title">Login</h5>
+        <button type="button" class="btn-close" onclick="hideModalForm()" aria-label="Close"></button>
       </div>
       <div class="modal-body">
+        <p id="registered" class="alert alert-success" role="status" hidden>Account created. Log in, then add your shipping address in Profile.</p>
         <div class="form-floating mb-3">
-          <input type="text" class="form-control" id="username" placeholder="username">
+          <input required type="text" class="form-control" id="username" name="username" autocomplete="username" placeholder="Username">
           <label for="username">Username</label>
         </div>
         <div class="form-floating mb-3">
-          <input type="password" class="form-control" id="password" placeholder="password">
+          <input required type="password" class="form-control" id="password" name="password" autocomplete="current-password" placeholder="Password">
           <label for="password">Password</label>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="hideModalForm()">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="login()">Login</button>
+        <button type="button" class="btn btn-link me-auto" onclick="showSignup()">Sign Up</button>
+        <button type="submit" class="btn btn-success">Login</button>
       </div>
-    </div>
+    </form>
   </div>
-
 </div>
